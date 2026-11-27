@@ -1,0 +1,6 @@
+GUI.Label(new Rect(10, 10, 400, 25), "Resource: " + (int)resource + "   [1] Trees 1   [2] Moss 2   [3] Rifle 4");
+
+    if (gameOver)
+    {
+        GUI.Label(new Rect(Screen.width / 2 - 100, 40, 300, 30), resultText);
+    }

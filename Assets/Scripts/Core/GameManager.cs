@@ -1,0 +1,95 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+
+public class GameManager : MonoBehaviour
+{
+    public static GameManager Instance { get; private set; }
+
+    [Header("Arena")]
+    public Vector2 arenaSize = new Vector2(120f, 120f);   
+
+    [Header("Player resource")]
+    public float resourceRate = 1f;     
+    public float resource;
+    public const int TreeCost = 1, MossCost = 2, RifleCost = 4;
+
+    [Header("Counts")]
+    public int wolfCount = 8;
+    public int caribouCount = 2;
+
+    public SpawnManager spawner;
+    public readonly List<Wolf> wolves = new List<Wolf>();
+    public readonly List<Caribou> caribou = new List<Caribou>();
+    public bool gameOver;
+
+    void Awake() { Instance = this; }
+
+    void Start()
+    {
+        // TODO: spawner.SpawnInitialTrees(Random.Range(10, 21));
+        // TODO: spawn wolves (pack), caribou; register them in the lists above
+
+        spawner.SpawnInitialTrees(Random.Range(10, 21));        // !! temp , /\__fi x later when u do rest
+        spawner.SpawnCaribou(caribouCount);
+        spawner.SpawnWolfPack(wolfCount);
+        
+    }
+
+    void Update()
+    {
+        if (gameOver) {
+            return;
+        }
+        
+        resource += resourceRate * Time.deltaTime;  
+        HandleInput();
+        CheckWinCondition();
+    }
+
+   
+    void HandleInput()
+    {
+        if (Input.GetKeyDown(KeyCode.Alpha1)){
+            TryBuy(TreeCost, spawner.SpawnTrees);
+        }
+        if (Input.GetKeyDown(KeyCode.Alpha2)){
+            TryBuy(MossCost, spawner.SpawnMoss);
+        }
+        if (Input.GetKeyDown(KeyCode.Alpha3)){
+            TryBuy(RifleCost, spawner.SpawnRifle);
+        }
+    }
+
+    void TryBuy(int cost, System.Func<bool> spawn)
+    {
+        if (resource < cost)
+        {
+            return;
+        }
+
+        if (spawn())    // uf can be placed
+        {
+            resource -= cost;
+        }
+    }
+
+  
+    void CheckWinCondition()
+    {
+
+        if (wolfCount == 0 || caribouCount == 0)
+        {
+            gameOver = true;
+            Time.timeScale = 0;
+            //show win indicator
+        }
+    }
+
+    public void NotifyWolfDied(Wolf w) {
+        wolves.Remove(w); 
+    }
+    public void NotifyCaribouDied(Caribou c) { 
+        caribou.Remove(c); 
+    }
+}

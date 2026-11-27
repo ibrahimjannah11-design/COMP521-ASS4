@@ -1,0 +1,57 @@
+using System.Text;
+using UnityEngine;
+
+// draws each caribou's goal, active action and remaining plan above its head
+public class PlanDisplay : MonoBehaviour
+{
+    GUIStyle style;
+
+    void OnGUI()
+    {
+        if (style == null)
+        {
+            style = new GUIStyle(GUI.skin.label);
+            style.alignment = TextAnchor.MiddleCenter;
+            style.fontSize = 14;
+            style.normal.textColor = Color.white;
+        }
+
+        foreach (Caribou c in GameManager.Instance.caribou)
+        {
+            if (c == null)
+            {
+                continue;
+            }
+
+            // world position above the caribou -> screen position (GUI y runs downward)
+            Vector3 screen = Camera.main.WorldToScreenPoint(c.transform.position + Vector3.up * 3f);
+            if (screen.z < 0f)
+            {
+                continue;                       // behind the camera
+            }
+
+            GUI.Label(new Rect(screen.x - 150, Screen.height - screen.y - 40, 300, 80), BuildText(c), style);
+        }
+    }
+
+    // e.g. "Goal: RestoreEnergy / Energy 35 / Rifles 1 / [GoToMoss] > EatMoss"
+    string BuildText(Caribou c)
+    {
+        GoapAgent brain = c.brain;
+        StringBuilder sb = new StringBuilder();
+
+        sb.AppendLine("Goal: " + (brain.CurrentGoal != null ? brain.CurrentGoal.Name : "none"));
+        sb.AppendLine("Energy " + (int)c.energy + "  Rifles " + c.rifles);
+
+        // the active action is in brackets, the rest of the plan follows
+        if (brain.CurrentAction != null)
+        {
+            sb.Append("[" + brain.CurrentAction.Name + "]");
+        }
+        foreach (GoapAction a in brain.CurrentPlan)
+        {
+            sb.Append(" > " + a.Name);
+        }
+        return sb.ToString();
+    }
+}
